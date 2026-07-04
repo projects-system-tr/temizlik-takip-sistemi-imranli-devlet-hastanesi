@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Temizlik Takip Sistemi - İmranlı Devlet Hastanesi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #F2F6F4;
+    --surface: #FFFFFF;
+    --ink: #16211E;
+    --ink-soft: #5B6B66;
+    --teal: #0E5C53;
+    --teal-deep: #0A4640;
+    --amber: #E8A33D;
+    --amber-deep: #C9832019;
+    --coral: #E85D4C;
+    --line: #DCE6E2;
+    --radius: 16px;
+  }
+
+  *{ box-sizing: border-box; }
+  html,body{ margin:0; padding:0; }
+
+  body{
+    background: var(--bg);
+    background-image:
+      radial-gradient(circle at 100% 0%, rgba(14,92,83,0.06) 0%, transparent 45%),
+      radial-gradient(circle at 0% 100%, rgba(232,163,61,0.08) 0%, transparent 40%);
+    color: var(--ink);
+    font-family: 'Inter', system-ui, sans-serif;
+    min-height: 100vh;
+    display:flex;
+    justify-content:center;
+    padding: 0 0 100px 0;
+  }
+
+  .app{
+    width:100%;
+    max-width: 560px;
+    padding: 28px 20px 20px;
+  }
+
+  .brand-bar{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding: 10px 14px;
+    margin-bottom: 22px;
+    background: var(--surface);
+    border: 1.5px solid var(--line);
+    border-radius: 12px;
+  }
+  .brand-mark{
+    flex-shrink:0;
+    width:34px; height:34px;
+    object-fit: contain;
+  }
+  .brand-text{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:600;
+    font-size: 14px;
+    color: var(--teal-deep);
+    line-height:1.3;
+  }
+  .brand-sep{
+    color: var(--ink-soft);
+    font-weight:400;
+    margin: 0 2px;
+  }
+
+  header{
+    margin-bottom: 28px;
+  }
+
+  .eyebrow{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    font-size: 12.5px;
+    font-weight:600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--teal);
+    margin-bottom: 10px;
+  }
+  .eyebrow .dot{
+    width:7px; height:7px; border-radius:50%;
+    background: var(--coral);
+    box-shadow: 0 0 0 3px rgba(232,93,76,0.18);
+  }
+
+  h1{
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 28px;
+    line-height: 1.15;
+    margin: 0 0 8px;
+    letter-spacing: -0.01em;
+  }
+
+  header p{
+    margin:0;
+    color: var(--ink-soft);
+    font-size: 14.5px;
+    line-height: 1.5;
+    max-width: 46ch;
+  }
+
+  section{
+    margin-bottom: 26px;
+  }
+
+  .step-label{
+    display:flex;
+    align-items:baseline;
+    gap:10px;
+    margin-bottom: 14px;
+  }
+  .step-num{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:700;
+    font-size: 13px;
+    color: var(--surface);
+    background: var(--teal);
+    width:22px; height:22px;
+    border-radius:6px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    flex-shrink:0;
+  }
+  .step-title{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:600;
+    font-size: 16.5px;
+  }
+  .step-sub{
+    font-size:13px;
+    color: var(--ink-soft);
+    margin: -6px 0 14px 32px;
+  }
+
+  .locked-box.hidden{ display:none; }
+  .locked-box{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    background: linear-gradient(180deg, rgba(14,92,83,0.07), rgba(14,92,83,0.03));
+    border: 1.5px solid var(--teal);
+    border-radius: var(--radius);
+    padding: 16px;
+  }
+  .locked-box .pin{
+    flex-shrink:0;
+    width:38px; height:38px;
+    border-radius: 10px;
+    background: var(--teal);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  .locked-box .pin svg{ width:20px; height:20px; stroke: var(--surface); }
+  .locked-box .locked-text{ display:flex; flex-direction:column; gap:2px; }
+  .locked-box .locked-label{
+    font-size:11.5px;
+    font-weight:600;
+    letter-spacing:0.06em;
+    text-transform:uppercase;
+    color: var(--teal-deep);
+  }
+  .locked-box .locked-name{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:600;
+    font-size: 16px;
+    color: var(--ink);
+  }
+
+  /* Location cards */
+  .grid-locations{
+    display:grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px;
+  }
+
+  .gender-section{
+    overflow:hidden;
+    max-height: 300px;
+    transition: max-height .25s ease, opacity .2s ease, margin .25s ease;
+    opacity:1;
+  }
+  .gender-section.hidden{
+    max-height:0;
+    opacity:0;
+    margin-top:0;
+  }
+
+  .grid-gender{
+    display:grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .loc-card{
+    background: var(--surface);
+    border: 1.5px solid var(--line);
+    border-radius: var(--radius);
+    padding: 16px 14px;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    cursor:pointer;
+    transition: border-color .15s ease, transform .1s ease, background .15s ease;
+    text-align:left;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .loc-card:active{ transform: scale(0.98); }
+  .loc-card svg{ width:26px; height:26px; stroke: var(--teal); transition: stroke .15s; }
+  .loc-card .loc-name{ font-weight:600; font-size:14.5px; }
+
+  .loc-card.selected{
+    border-color: var(--teal);
+    background: linear-gradient(180deg, rgba(14,92,83,0.06), rgba(14,92,83,0.02));
+  }
+  .loc-card.selected svg{ stroke: var(--teal-deep); }
+  .loc-card.selected .loc-name{ color: var(--teal-deep); }
+
+  /* Item chips */
+  .chip-wrap{
+    display:flex;
+    flex-wrap:wrap;
+    gap: 9px;
+  }
+  .chip{
+    background: var(--surface);
+    border: 1.5px solid var(--line);
+    border-radius: 999px;
+    padding: 10px 16px;
+    font-size: 14px;
+    font-weight:500;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    transition: all .15s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .chip .mark{
+    width:16px; height:16px;
+    border-radius:5px;
+    border: 1.5px solid var(--line);
+    flex-shrink:0;
+    position:relative;
+    transition: all .15s ease;
+  }
+  .chip.selected{
+    border-color: var(--amber);
+    background: rgba(232,163,61,0.12);
+  }
+  .chip.selected .mark{
+    background: var(--amber);
+    border-color: var(--amber);
+  }
+  .chip.selected .mark::after{
+    content:'';
+    position:absolute;
+    left:4px; top:1px;
+    width:4px; height:8px;
+    border: solid var(--surface);
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+  }
+
+  .other-row{
+    margin-top: 10px;
+  }
+  .other-row input{
+    width:100%;
+    border: 1.5px solid var(--line);
+    background: var(--surface);
+    border-radius: 12px;
+    padding: 12px 14px;
+    font-size: 14px;
+    font-family:inherit;
+    color: var(--ink);
+    display:none;
+  }
+  .other-row input.visible{ display:block; }
+  .other-row input:focus{ outline:none; border-color: var(--amber); }
+
+  textarea{
+    width:100%;
+    border: 1.5px solid var(--line);
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 14px;
+    font-size: 14px;
+    font-family:inherit;
+    color: var(--ink);
+    resize: vertical;
+    min-height: 70px;
+  }
+  textarea:focus{ outline:none; border-color: var(--teal); }
+
+  /* Sticky footer */
+  .footer-bar{
+    position: fixed;
+    bottom:0; left:0; right:0;
+    display:flex;
+    justify-content:center;
+    padding: 14px 16px calc(14px + env(safe-area-inset-bottom));
+    background: linear-gradient(180deg, rgba(242,246,244,0) 0%, var(--bg) 35%);
+  }
+  .footer-inner{
+    width:100%;
+    max-width: 560px;
+  }
+
+  .summary-pill{
+    font-size: 12.5px;
+    color: var(--ink-soft);
+    text-align:center;
+    margin-bottom: 8px;
+    min-height: 16px;
+  }
+  .summary-pill strong{ color: var(--ink); }
+
+  button.submit{
+    width:100%;
+    border:none;
+    background: var(--coral);
+    color: white;
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 600;
+    font-size: 16px;
+    padding: 16px;
+    border-radius: 14px;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    box-shadow: 0 8px 20px rgba(232,93,76,0.28);
+    transition: transform .1s ease, opacity .15s ease;
+  }
+  button.submit:active{ transform: scale(0.98); }
+  button.submit:disabled{
+    background: #B9C4C0;
+    box-shadow:none;
+    cursor:not-allowed;
+    opacity:0.8;
+  }
+  button.submit svg{ width:18px; height:18px; }
+
+  @media (min-width: 420px){
+    .grid-locations{ grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <div class="brand-bar">
+    <img class="brand-mark" src="https://upload.wikimedia.org/wikipedia/commons/2/2c/Logo_of_Ministry_of_Health_%28Turkey%29.png" alt="T.C. Sağlık Bakanlığı logosu">
+    <span class="brand-text">Temizlik Takip Sistemi <span class="brand-sep">·</span> İmranlı Devlet Hastanesi</span>
+  </div>
+
+  <header>
+    <div class="eyebrow"><span class="dot"></span>Hızlı Bildirim</div>
+    <h1>Neyi, nerede<br>bildirmek istersin?</h1>
+    <p>Alanı seç, eksik olanları işaretle, gönder. Mesaj otomatik olarak ilgili ekibe WhatsApp üzerinden iletilir.</p>
+  </header>
+
+  <section>
+    <div class="step-label">
+      <span class="step-num">1</span>
+      <span class="step-title">Konum</span>
+    </div>
+    <div class="step-sub" id="locationStepSub">Önce birimi seç</div>
+
+    <div id="lockedBox" class="locked-box hidden">
+      <div class="pin">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 6-9 12-9 12s-9-6-9-12a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+      </div>
+      <div class="locked-text">
+        <span class="locked-label">Bulunduğunuz Konum</span>
+        <span class="locked-name" id="lockedName">—</span>
+      </div>
+    </div>
+
+    <div class="grid-locations" id="unitGrid"></div>
+
+    <div id="genderSection" class="gender-section hidden">
+      <div class="step-sub" style="margin-top:16px;">Sonra WC türünü seç</div>
+      <div class="grid-gender" id="genderGrid"></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="step-label">
+      <span class="step-num">2</span>
+      <span class="step-title">Eksik olan ürünler</span>
+    </div>
+    <div class="step-sub">Birden fazla seçim yapabilirsin</div>
+    <div class="chip-wrap" id="itemGrid"></div>
+    <div class="other-row">
+      <input type="text" id="otherInput" placeholder="Diğer eksik / sorun nedir?">
+    </div>
+  </section>
+
+  <section>
+    <div class="step-label">
+      <span class="step-num">3</span>
+      <span class="step-title">Not <span style="color:var(--ink-soft); font-weight:400; font-size:13px;">(opsiyonel)</span></span>
+    </div>
+    <textarea id="noteInput" placeholder="Eklemek istediğin bir detay varsa yaz..."></textarea>
+  </section>
+</div>
+
+<div class="footer-bar">
+  <div class="footer-inner">
+    <div class="summary-pill" id="summaryPill">Devam etmek için konum ve en az bir ürün seç</div>
+    <button class="submit" id="submitBtn" disabled>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      WhatsApp ile Gönder
+    </button>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   AYARLAR — Kendi bilgilerinize göre bu kısmı düzenleyin
+   ========================================================= */
+
+// WhatsApp numarası: başında ülke kodu olacak şekilde, boşluksuz, + işaretsiz.
+// Örnek: Türkiye için 05XX XXX XX XX -> 905XXXXXXXXX
+const WHATSAPP_NUMBER = "905366444083"; // <-- BURAYI DEĞİŞTİRİN
+
+// Konum kategorileri (ikon: "male", "female", "admin", "office" seçebilir ya da yeni ekleyebilirsiniz)
+// Birimler (kat / servis)
+const UNITS = [
+  { id: "idari",   name: "İdari Kat",      icon: "admin" },
+  { id: "acil",    name: "Acil Servis",    icon: "office" },
+  { id: "yatakli", name: "Yataklı Servis", icon: "admin" }
+];
+
+const GENDERS = [
+  { id: "erkek", name: "Erkek WC", icon: "male" },
+  { id: "kadin", name: "Kadın WC", icon: "female" }
+];
+
+// QR koduyla sabitlenecek konumlar: index.html?konum=BURAYA formatında link üretin.
+// Örnek: index.html?konum=idari-erkek
+const LOCATION_MAP = {
+  "idari-erkek":   { unitId: "idari",   genderId: "erkek" },
+  "idari-kadin":   { unitId: "idari",   genderId: "kadin" },
+  "acil-erkek":    { unitId: "acil",    genderId: "erkek" },
+  "acil-kadin":    { unitId: "acil",    genderId: "kadin" },
+  "yatakli-erkek": { unitId: "yatakli", genderId: "erkek" },
+  "yatakli-kadin": { unitId: "yatakli", genderId: "kadin" }
+};
+
+// Eksik / gerekli ürün listesi
+const ITEMS = [
+  "Tuvalet Kağıdı",
+  "Peçete",
+  "Sabun",
+  "Kağıt Havlu",
+  "Genel Temizlik Gerekiyor",
+  "Çöp Boşaltılmalı"
+];
+
+/* ========================================================= */
+
+const ICONS = {
+  male: `<circle cx="12" cy="7" r="3.2"/><path d="M12 10.2v9.3M8.5 15h7"/>`,
+  female: `<circle cx="12" cy="6.5" r="3"/><path d="M12 9.5l-4 8h3l1 4 1-4 1 4 1-4h3l-4-8z"/>`,
+  admin: `<path d="M12 3l7 3v5c0 4.5-3 8-7 9-4-1-7-4.5-7-9V6z"/>`,
+  office: `<rect x="4" y="10" width="16" height="10" rx="1"/><path d="M9 10V6a3 3 0 0 1 6 0v4"/>`
+};
+
+const state = { unit: null, gender: null, location: null, items: new Set(), other: "", note: "" };
+
+const unitGrid = document.getElementById('unitGrid');
+const genderSection = document.getElementById('genderSection');
+const genderGrid = document.getElementById('genderGrid');
+const lockedBox = document.getElementById('lockedBox');
+const lockedName = document.getElementById('lockedName');
+const locationStepSub = document.getElementById('locationStepSub');
+const itemGrid = document.getElementById('itemGrid');
+const otherInput = document.getElementById('otherInput');
+const noteInput = document.getElementById('noteInput');
+const submitBtn = document.getElementById('submitBtn');
+const summaryPill = document.getElementById('summaryPill');
+
+function computeLocation(){
+  if (state.unit && state.gender) {
+    state.location = `${state.unit.name} - ${state.gender.name}`;
+  } else {
+    state.location = null;
+  }
+}
+
+// --- QR ile gelen sabit konum kontrolü ---
+let locked = false;
+
+function applyLockedLocation(){
+  const params = new URLSearchParams(window.location.search);
+  const key = params.get('konum');
+  if (!key || !LOCATION_MAP[key]) return;
+
+  const map = LOCATION_MAP[key];
+  const unit = UNITS.find(u => u.id === map.unitId);
+  const gender = GENDERS.find(g => g.id === map.genderId);
+  if (!unit || !gender) return;
+
+  state.unit = unit;
+  state.gender = gender;
+  computeLocation();
+
+  locked = true;
+  unitGrid.style.display = 'none';
+  genderSection.style.display = 'none';
+  locationStepSub.style.display = 'none';
+  lockedBox.classList.remove('hidden');
+  lockedName.textContent = state.location;
+}
+
+UNITS.forEach(unit => {
+  const card = document.createElement('button');
+  card.type = 'button';
+  card.className = 'loc-card';
+  card.innerHTML = `
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[unit.icon] || ICONS.office}</svg>
+    <span class="loc-name">${unit.name}</span>
+  `;
+  card.addEventListener('click', () => {
+    state.unit = unit;
+    state.gender = null;
+    document.querySelectorAll('#unitGrid .loc-card').forEach(c => c.classList.remove('selected'));
+    card.classList.add('selected');
+    document.querySelectorAll('#genderGrid .loc-card').forEach(c => c.classList.remove('selected'));
+    genderSection.classList.remove('hidden');
+    computeLocation();
+    updateUI();
+  });
+  unitGrid.appendChild(card);
+});
+
+GENDERS.forEach(gender => {
+  const card = document.createElement('button');
+  card.type = 'button';
+  card.className = 'loc-card';
+  card.innerHTML = `
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[gender.icon] || ICONS.office}</svg>
+    <span class="loc-name">${gender.name}</span>
+  `;
+  card.addEventListener('click', () => {
+    state.gender = gender;
+    document.querySelectorAll('#genderGrid .loc-card').forEach(c => c.classList.remove('selected'));
+    card.classList.add('selected');
+    computeLocation();
+    updateUI();
+  });
+  genderGrid.appendChild(card);
+});
+
+ITEMS.forEach(item => {
+  const chip = document.createElement('button');
+  chip.type = 'button';
+  chip.className = 'chip';
+  chip.innerHTML = `<span class="mark"></span>${item}`;
+  chip.addEventListener('click', () => {
+    if (state.items.has(item)) {
+      state.items.delete(item);
+      chip.classList.remove('selected');
+    } else {
+      state.items.add(item);
+      chip.classList.add('selected');
+    }
+    updateUI();
+  });
+  itemGrid.appendChild(chip);
+});
+
+// "Diğer" chip
+const otherChip = document.createElement('button');
+otherChip.type = 'button';
+otherChip.className = 'chip';
+otherChip.innerHTML = `<span class="mark"></span>Diğer`;
+otherChip.addEventListener('click', () => {
+  const willShow = !otherInput.classList.contains('visible');
+  otherChip.classList.toggle('selected', willShow);
+  otherInput.classList.toggle('visible', willShow);
+  if (!willShow) { otherInput.value = ""; state.other = ""; }
+  if (willShow) otherInput.focus();
+  updateUI();
+});
+itemGrid.appendChild(otherChip);
+
+otherInput.addEventListener('input', () => {
+  state.other = otherInput.value.trim();
+  updateUI();
+});
+
+noteInput.addEventListener('input', () => {
+  state.note = noteInput.value.trim();
+});
+
+function updateUI(){
+  const hasItems = state.items.size > 0 || state.other.length > 0;
+  const ready = state.location && hasItems;
+  submitBtn.disabled = !ready;
+
+  if (!state.location && !hasItems) {
+    summaryPill.innerHTML = "Devam etmek için konum ve en az bir ürün seç";
+  } else if (!state.location) {
+    summaryPill.innerHTML = "Bir konum seçmelisin";
+  } else if (!hasItems) {
+    summaryPill.innerHTML = "En az bir eksik ürün seçmelisin";
+  } else {
+    const count = state.items.size + (state.other ? 1 : 0);
+    summaryPill.innerHTML = `<strong>${state.location}</strong> için ${count} eksik seçildi`;
+  }
+}
+
+submitBtn.addEventListener('click', () => {
+  if (submitBtn.disabled) return;
+
+  const itemList = [...state.items];
+  if (state.other) itemList.push(state.other);
+
+  let message = `*QR Kod Bildirimi*\n`;
+  message += `Konum: ${state.location}\n`;
+  message += `Eksikler:\n`;
+  itemList.forEach(i => { message += `- ${i}\n`; });
+  if (state.note) message += `Not: ${state.note}\n`;
+
+  const encoded = encodeURIComponent(message);
+  const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encoded}`;
+  window.open(url, '_blank');
+
+  resetForm();
+});
+
+function resetForm(){
+  // Konum seçimini temizle (kilitli değilse)
+  if (!locked) {
+    state.unit = null;
+    state.gender = null;
+    state.location = null;
+    document.querySelectorAll('#unitGrid .loc-card, #genderGrid .loc-card').forEach(c => c.classList.remove('selected'));
+    genderSection.classList.add('hidden');
+  }
+
+  // Ürün seçimlerini temizle
+  state.items.clear();
+  document.querySelectorAll('#itemGrid .chip').forEach(c => c.classList.remove('selected'));
+
+  // "Diğer" alanını temizle
+  state.other = "";
+  otherInput.value = "";
+  otherInput.classList.remove('visible');
+
+  // Notu temizle
+  state.note = "";
+  noteInput.value = "";
+
+  updateUI();
+}
+
+applyLockedLocation();
+updateUI();
+</script>
+
+</body>
+</html>
